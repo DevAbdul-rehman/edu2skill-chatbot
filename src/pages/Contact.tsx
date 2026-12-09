@@ -1,89 +1,294 @@
-import type { FC, FormEvent } from 'react';
-import { useState } from 'react';
-import { Mail, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Mail, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 
-export const Contact: FC = () => {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+export function Contact() {
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    setSubmitted(true);
+    setStatus('submitting');
+    setErrorMessage('');
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const accessKey =
+      import.meta.env.VITE_WEB3FORMS_KEY || '7565e364-7660-42e7-a780-30236f064046';
+
+    formData.append('access_key', accessKey);
+    formData.append('subject', 'New Contact Message from Edu2Skill');
+    formData.append('from_name', 'Edu2Skill Contact Form');
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setStatus('success');
+        form.reset();
+      } else {
+        setStatus('error');
+        setErrorMessage(data.message || 'Something went wrong. Please try again.');
+      }
+    } catch {
+      setStatus('error');
+      setErrorMessage('Network error. Please check your connection and try again.');
+    }
   };
 
   return (
-    <div className="page-content contact-page">
-      <div className="page-header">
-        <h1>Contact Us</h1>
-        <p>Have questions about courses or technical tracks? Get in touch with our team.</p>
+    <section
+      style={{
+        maxWidth: '1050px',
+        margin: '0 auto',
+        padding: '3rem 1.5rem',
+      }}
+    >
+      {/* Page Heading */}
+      <div style={{ marginBottom: '2rem' }}>
+        <h1
+          style={{
+            fontSize: '2.25rem',
+            fontWeight: 800,
+            color: '#0f172a',
+            marginBottom: '0.5rem',
+          }}
+        >
+          Contact Us
+        </h1>
+        <p style={{ color: '#64748b', fontSize: '1rem', margin: 0 }}>
+          Have questions about courses or technical tracks? Get in touch with our team.
+        </p>
       </div>
 
-      <div className="contact-container">
-        <div className="contact-info-panel">
-          <h3>Reach Out Directly</h3>
-          <div className="info-item">
-            <Mail size={18} />
-            <div>
-              <strong>Email</strong>
-              <p>chromatic753@gmail.com</p>
+      {/* Main Two-Column Card */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '2.5rem',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
+          borderRadius: '16px',
+          padding: '2.25rem',
+          boxShadow: '0 4px 20px rgba(15, 23, 42, 0.04)',
+        }}
+      >
+        {/* Left Column: Direct Info */}
+        <div>
+          <h2
+            style={{
+              fontSize: '1.35rem',
+              fontWeight: 700,
+              color: '#0f172a',
+              marginBottom: '1.5rem',
+            }}
+          >
+            Reach Out Directly
+          </h2>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+              <Mail size={20} color="#0f766e" style={{ marginTop: '3px', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.95rem' }}>
+                  Email
+                </div>
+                <a
+                  href="mailto:chromatic753@gmail.com"
+                  style={{ color: '#475569', textDecoration: 'none', fontSize: '0.95rem' }}
+                >
+                  chromatic753@gmail.com
+                </a>
+              </div>
             </div>
-          </div>
-          <div className="info-item">
-            <MapPin size={18} />
-            <div>
-              <strong>Location</strong>
-              <p>Gujrat, Pakistan</p>
+
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
+              <MapPin size={20} color="#0f766e" style={{ marginTop: '3px', flexShrink: 0 }} />
+              <div>
+                <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.95rem' }}>
+                  Location
+                </div>
+                <div style={{ color: '#475569', fontSize: '0.95rem' }}>Gujrat, Pakistan</div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="contact-form-panel">
-          {submitted ? (
-            <div className="success-message">
-              <CheckCircle2 size={36} color="#0f766e" />
-              <h3>Message Sent Successfully!</h3>
-              <p>Thank you for reaching out. We will respond to your query shortly.</p>
+        {/* Right Column: Contact Form */}
+        <div
+          style={{
+            backgroundColor: '#f1f5f9',
+            borderRadius: '12px',
+            padding: '1.75rem',
+          }}
+        >
+          <form
+            onSubmit={handleSubmit}
+            style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
+          >
+            <div>
+              <label
+                htmlFor="name"
+                style={{
+                  display: 'block',
+                  fontWeight: 600,
+                  fontSize: '0.9rem',
+                  color: '#0f172a',
+                  marginBottom: '0.4rem',
+                }}
+              >
+                Your Name
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                placeholder="Enter your name"
+                style={{
+                  width: '100%',
+                  padding: '0.7rem 0.9rem',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#ffffff',
+                  fontSize: '0.95rem',
+                  color: '#0f172a',
+                  boxSizing: 'border-box',
+                }}
+              />
             </div>
-          ) : (
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="name">Your Name</label>
-                <input
-                  id="name"
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="email">Your Email Address</label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="message">Message</label>
-                <textarea
-                  id="message"
-                  rows={4}
-                  required
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                />
-              </div>
-              <button type="submit" className="btn-primary">
-                Send Message <Send size={14} />
+
+            <div>
+              <label
+                htmlFor="email"
+                style={{
+                  display: 'block',
+                  fontWeight: 600,
+                  fontSize: '0.9rem',
+                  color: '#0f172a',
+                  marginBottom: '0.4rem',
+                }}
+              >
+                Your Email Address
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                placeholder="you@example.com"
+                style={{
+                  width: '100%',
+                  padding: '0.7rem 0.9rem',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#ffffff',
+                  fontSize: '0.95rem',
+                  color: '#0f172a',
+                  boxSizing: 'border-box',
+                }}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="message"
+                style={{
+                  display: 'block',
+                  fontWeight: 600,
+                  fontSize: '0.9rem',
+                  color: '#0f172a',
+                  marginBottom: '0.4rem',
+                }}
+              >
+                Message
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows={4}
+                required
+                placeholder="Write your message here..."
+                style={{
+                  width: '100%',
+                  padding: '0.7rem 0.9rem',
+                  borderRadius: '8px',
+                  border: '1px solid #cbd5e1',
+                  backgroundColor: '#ffffff',
+                  fontSize: '0.95rem',
+                  color: '#0f172a',
+                  resize: 'vertical',
+                  fontFamily: 'inherit',
+                  boxSizing: 'border-box',
+                }}
+              />
+            </div>
+
+            <div>
+              <button
+                type="submit"
+                disabled={status === 'submitting'}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  backgroundColor: status === 'submitting' ? '#115e59' : '#0f766e',
+                  color: '#ffffff',
+                  fontWeight: 600,
+                  fontSize: '0.95rem',
+                  padding: '0.75rem 1.4rem',
+                  borderRadius: '8px',
+                  border: 'none',
+                  cursor: status === 'submitting' ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {status === 'submitting' ? 'Sending...' : 'Send Message'}
+                <Send size={16} />
               </button>
-            </form>
-          )}
+            </div>
+
+            {status === 'success' && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  color: '#0f766e',
+                  fontWeight: 600,
+                  fontSize: '0.9rem',
+                }}
+              >
+                <CheckCircle2 size={18} />
+                <span>Message sent successfully! We will reply shortly.</span>
+              </div>
+            )}
+
+            {status === 'error' && (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  color: '#dc2626',
+                  fontWeight: 600,
+                  fontSize: '0.9rem',
+                }}
+              >
+                <AlertCircle size={18} />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+          </form>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
+}
+
+export default Contact;
