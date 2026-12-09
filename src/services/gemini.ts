@@ -199,3 +199,54 @@ export async function generateEdu2SkillQuiz(userPrompt: string): Promise<QuizQue
 
   return DEFAULT_FALLBACK_QUIZ;
 }
+export async function analyzeAndDebugCode(
+  code: string,
+  modeOrLang: string = 'debug',
+  extraContext?: string
+): Promise<string> {
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY_1;
+  if (!apiKey) {
+    throw new Error('Missing VITE_GEMINI_API_KEY_1 in environment variables.');
+  }
+
+  const prompt = `You are an expert code reviewer for Edu2Skill. Task/Language context: ${modeOrLang}. ${
+    extraContext ? `Additional context: ${extraContext}.` : ''
+  }
+Analyze the following code for syntax errors, logic bugs, and best practices. Provide a clear explanation followed by the corrected code block:
+
+\`\`\`
+${code}
+\`\`\``;
+
+  const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+  let lastError = 'Failed to analyze code.';
+
+  for (const model of models) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        lastError = `API error (${response.status})`;
+        continue;
+      }
+
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text) return text;
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  throw new Error(lastError);
+}

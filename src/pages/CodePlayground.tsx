@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Bug, Loader2, Sparkles, Code2, Monitor, RefreshCw } from 'lucide-react';
+import { Play, Bug, Loader2, Sparkles, Code2, Monitor } from 'lucide-react';
 import { analyzeAndDebugCode } from '../services/gemini';
 
 const SAMPLE_SNIPPETS = {

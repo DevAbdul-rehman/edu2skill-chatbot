@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Calendar, UserCheck, Star, ArrowRight } from 'lucide-react';
+import { ArrowLeft, UserCheck, Star, ArrowRight } from 'lucide-react';
 import { siteData, type Blog } from '../data/siteData';
 
 export const Blogs: React.FC = () => {
