@@ -1,6 +1,19 @@
 import React, { useState } from 'react';
 import { Mail, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 
+const inputStyle: React.CSSProperties = {
+  display: 'block',
+  width: '100%',
+  minHeight: '44px',
+  padding: '0.7rem 0.9rem',
+  borderRadius: '8px',
+  border: '1px solid #cbd5e1',
+  backgroundColor: '#ffffff',
+  fontSize: '0.95rem',
+  color: '#0f172a',
+  boxSizing: 'border-box',
+};
+
 export function Contact() {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -53,6 +66,29 @@ export function Contact() {
         padding: '3rem 1.5rem',
       }}
     >
+      <style>{`
+        #edu2skill-contact-form input[type="text"],
+        #edu2skill-contact-form input[type="email"] {
+          display: block !important;
+          width: 100% !important;
+          min-height: 44px !important;
+          padding: 0.7rem 0.9rem !important;
+          border: 1px solid #cbd5e1 !important;
+          border-radius: 8px !important;
+          background-color: #ffffff !important;
+          font-size: 0.95rem !important;
+          color: #0f172a !important;
+          box-sizing: border-box !important;
+        }
+        #edu2skill-contact-form input[type="text"]:focus,
+        #edu2skill-contact-form input[type="email"]:focus,
+        #edu2skill-contact-form textarea:focus {
+          outline: none !important;
+          border-color: #0f766e !important;
+          box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15) !important;
+        }
+      `}</style>
+
       {/* Page Heading */}
       <div style={{ marginBottom: '2rem' }}>
         <h1
@@ -133,6 +169,7 @@ export function Contact() {
           }}
         >
           <form
+            id="edu2skill-contact-form"
             onSubmit={handleSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}
           >
@@ -155,16 +192,7 @@ export function Contact() {
                 type="text"
                 required
                 placeholder="Enter your name"
-                style={{
-                  width: '100%',
-                  padding: '0.7rem 0.9rem',
-                  borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
-                  fontSize: '0.95rem',
-                  color: '#0f172a',
-                  boxSizing: 'border-box',
-                }}
+                style={inputStyle}
               />
             </div>
 
@@ -187,16 +215,7 @@ export function Contact() {
                 type="email"
                 required
                 placeholder="you@example.com"
-                style={{
-                  width: '100%',
-                  padding: '0.7rem 0.9rem',
-                  borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
-                  fontSize: '0.95rem',
-                  color: '#0f172a',
-                  boxSizing: 'border-box',
-                }}
+                style={inputStyle}
               />
             </div>
 
@@ -220,16 +239,10 @@ export function Contact() {
                 required
                 placeholder="Write your message here..."
                 style={{
-                  width: '100%',
-                  padding: '0.7rem 0.9rem',
-                  borderRadius: '8px',
-                  border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
-                  fontSize: '0.95rem',
-                  color: '#0f172a',
+                  ...inputStyle,
+                  minHeight: '110px',
                   resize: 'vertical',
                   fontFamily: 'inherit',
-                  boxSizing: 'border-box',
                 }}
               />
             </div>
