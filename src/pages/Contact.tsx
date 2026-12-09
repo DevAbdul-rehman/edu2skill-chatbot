@@ -13,27 +13,31 @@ export function Contact() {
     const form = e.currentTarget;
     const formData = new FormData(form);
 
-    const accessKey =
-      import.meta.env.VITE_WEB3FORMS_KEY || '7565e364-7660-42e7-a780-30236f064046';
-
-    formData.append('access_key', accessKey);
-    formData.append('subject', 'New Contact Message from Edu2Skill');
-    formData.append('from_name', 'Edu2Skill Contact Form');
+    const formspreeEndpoint =
+      import.meta.env.VITE_FORMSPREE_URL || 'https://formspree.io/f/xgayovan';
 
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch(formspreeEndpoint, {
         method: 'POST',
         body: formData,
+        headers: {
+          Accept: 'application/json',
+        },
       });
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.ok) {
         setStatus('success');
         form.reset();
       } else {
+        const data = await response.json();
         setStatus('error');
-        setErrorMessage(data.message || 'Something went wrong. Please try again.');
+        if (data?.errors && Array.isArray(data.errors)) {
+          setErrorMessage(
+            data.errors.map((err: { message: string }) => err.message).join(', ')
+          );
+        } else {
+          setErrorMessage('Failed to send message. Please try again.');
+        }
       }
     } catch {
       setStatus('error');
